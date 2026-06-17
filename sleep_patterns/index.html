@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Performance Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:        #0f0f0f;
+  --ink-muted:  #5a5a6e;
+  --ink-faint:  #9898a8;
+  --surface:    #ffffff;
+  --surface-2:  #f5f5f8;
+  --surface-3:  #ededf2;
+  --border:     #e2e2ea;
+  --border-mid: #c8c8d6;
+  --indigo:     #4f46e5;
+  --indigo-dk:  #3730a3;
+  --indigo-lt:  #eef2ff;
+  --green:      #16a34a;
+  --green-lt:   #dcfce7;
+  --amber:      #b45309;
+  --amber-lt:   #fef3c7;
+  --red:        #dc2626;
+  --red-lt:     #fee2e2;
+  --shadow-sm:  0 1px 3px rgba(15,15,15,.08), 0 1px 2px rgba(15,15,15,.06);
+  --shadow-md:  0 4px 16px rgba(15,15,15,.10), 0 2px 6px rgba(15,15,15,.06);
+  --shadow-lg:  0 12px 40px rgba(15,15,15,.12);
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #f0f0f6;
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Layout ────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* ─── Header ────────────────────────────────────── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--indigo);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+
+.logo-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.header-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--indigo);
+  background: var(--indigo-lt);
+  padding: 4px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.02em;
+}
+
+/* ─── Main Content ──────────────────────────────── */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+  width: 100%;
+}
+
+/* ─── Hero ──────────────────────────────────────── */
+.hero {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--indigo);
+  margin-bottom: 1rem;
+}
+
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: var(--indigo);
+  opacity: 0.4;
+}
+
+.hero h1 {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--indigo);
+}
+
+.hero p {
+  font-size: 16px;
+  color: var(--ink-muted);
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+/* ─── Two-column layout ─────────────────────────── */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .content-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── Card ──────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 1.5rem 1.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+
+.card-subtitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.card-body { padding: 1.75rem; }
+
+/* ─── Form ──────────────────────────────────────── */
+.field { margin-bottom: 1.5rem; }
+.field:last-child { margin-bottom: 0; }
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.field-label span:first-child {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.field-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--indigo);
+  background: var(--indigo-lt);
+  padding: 2px 8px;
+  border-radius: 6px;
+  min-width: 36px;
+  text-align: center;
+}
+
+/* Range slider */
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--indigo);
+  box-shadow: 0 2px 6px rgba(79,70,229,.25);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 10px rgba(79,70,229,.35);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--indigo);
+  cursor: pointer;
+}
+
+/* Range track fill via JS */
+.range-wrap { position: relative; }
+
+.range-hint {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+/* Select */
+select {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239898a8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  transition: border-color 0.15s;
+}
+
+select:focus { border-color: var(--indigo); }
+
+/* Segmented motivation control */
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.seg-option { display: none; }
+
+.seg-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: all 0.15s;
+}
+
+.seg-label .seg-emoji { font-size: 20px; }
+
+.seg-option:checked + .seg-label {
+  border-color: var(--indigo);
+  background: var(--indigo-lt);
+  color: var(--indigo);
+}
+
+/* ─── Predict Button ────────────────────────────── */
+.predict-btn {
+  width: 100%;
+  height: 50px;
+  background: var(--indigo);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-md);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  letter-spacing: -0.01em;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  box-shadow: 0 4px 14px rgba(79,70,229,.35);
+}
+
+.predict-btn:hover {
+  background: var(--indigo-dk);
+  box-shadow: 0 6px 20px rgba(79,70,229,.45);
+}
+
+.predict-btn:active { transform: scale(0.98); }
+
+.predict-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-icon { font-size: 18px; }
+
+/* Spinner */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Result Panel ──────────────────────────────── */
+.result-panel { display: none; }
+.result-panel.visible { display: block; }
+
+/* Score Hero */
+.score-hero {
+  padding: 2rem 1.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+}
+
+.score-left { flex: 1; }
+
+.score-label-sm {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+
+.score-number {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.score-number span { font-size: 28px; opacity: 0.5; }
+
+.score-subtext {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.grade-circle {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.grade-A\+ { background: #dcfce7; color: #15803d; }
+.grade-A  { background: #dcfce7; color: #15803d; }
+.grade-B  { background: #dbeafe; color: #1d4ed8; }
+.grade-C  { background: #fef3c7; color: #92400e; }
+.grade-D  { background: #fee2e2; color: #b91c1c; }
+.grade-F  { background: #fee2e2; color: #991b1b; }
+
+/* Metrics strip */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.metric-item {
+  padding: 1rem 1.25rem;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+
+.metric-item:last-child { border-right: none; }
+
+.metric-item-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 5px;
+}
+
+.metric-item-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Score bar */
+.score-bar-wrap {
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+
+.score-bar-track {
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #818cf8, #4f46e5);
+  transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  width: 0;
+}
+
+/* Recommendations */
+.recs-section { padding: 1.5rem 1.75rem; }
+
+.recs-heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 1rem;
+}
+
+.rec-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-item:last-child { border-bottom: none; }
+
+.rec-icon {
+  width: 32px; height: 32px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.rec-positive .rec-icon { background: var(--green-lt); }
+.rec-warning  .rec-icon { background: var(--amber-lt); }
+.rec-neutral  .rec-icon { background: var(--surface-3); }
+
+.rec-text {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.6;
+  padding-top: 6px;
+}
+
+/* ─── Placeholder state ─────────────────────────── */
+.result-placeholder {
+  padding: 3rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.placeholder-icon {
+  width: 56px; height: 56px;
+  background: var(--surface-2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.placeholder-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.placeholder-sub {
+  font-size: 13px;
+  color: var(--ink-faint);
+  max-width: 220px;
+  line-height: 1.5;
+}
+
+/* ─── Error ─────────────────────────────────────── */
+.error-bar {
+  background: var(--red-lt);
+  color: var(--red);
+  border: 1px solid #fecaca;
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-top: 1rem;
+  display: none;
+}
+
+/* ─── Footer ────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1rem 2rem;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+footer strong { color: var(--ink-muted); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<!-- ─── Header ─────────────────────────────────── -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+    </div>
+    <span class="logo-text">Academic Predictor</span>
+  </a>
+</header>
+
+<!-- ─── Main ────────────────────────────────────── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Predict your <em>exam score</em><br>before exam day</h1>
+    <p>Enter your study habits and get an AI-powered score prediction, grade estimate, and personalised recommendations.</p>
+  </div>
+
+  <!-- Two-column grid -->
+  <div class="content-grid">
+
+    <!-- Left: Input Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Student inputs</div>
+        <div class="card-subtitle">Adjust the sliders to match your habits</div>
+      </div>
+      <div class="card-body">
+
+        <!-- Hours Studied -->
+        <div class="field">
+          <div class="field-label">
+            <span>Hours studied / day</span>
+            <span class="field-value" id="v-hours">5</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="r-hours" min="0" max="12" step="0.5" value="5"
+              oninput="syncSlider('hours', this.value, 'h')">
+          </div>
+          <div class="range-hint"><span>0 h</span><span>12 h</span></div>
+        </div>
+
+        <!-- Attendance -->
+        <div class="field">
+          <div class="field-label">
+            <span>Attendance</span>
+            <span class="field-value" id="v-att">80%</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="r-att" min="0" max="100" step="1" value="80"
+              oninput="syncSlider('att', this.value, '%')">
+          </div>
+          <div class="range-hint"><span>0%</span><span>100%</span></div>
+        </div>
+
+        <!-- Sleep Hours -->
+        <div class="field">
+          <div class="field-label">
+            <span>Sleep hours / night</span>
+            <span class="field-value" id="v-sleep">7</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="r-sleep" min="3" max="12" step="0.5" value="7"
+              oninput="syncSlider('sleep', this.value, 'h')">
+          </div>
+          <div class="range-hint"><span>3 h</span><span>12 h</span></div>
+        </div>
+
+        <!-- Previous Scores -->
+        <div class="field">
+          <div class="field-label">
+            <span>Previous scores (avg)</span>
+            <span class="field-value" id="v-prev">70%</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="r-prev" min="0" max="100" step="1" value="70"
+              oninput="syncSlider('prev', this.value, '%')">
+          </div>
+          <div class="range-hint"><span>0%</span><span>100%</span></div>
+        </div>
+
+        <!-- Physical Activity -->
+        <div class="field">
+          <div class="field-label">
+            <span>Physical activity / week</span>
+            <span class="field-value" id="v-act">3</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="r-act" min="0" max="20" step="0.5" value="3"
+              oninput="syncSlider('act', this.value, 'h')">
+          </div>
+          <div class="range-hint"><span>0 h</span><span>20 h</span></div>
+        </div>
+
+        <!-- Motivation Level -->
+        <div class="field">
+          <div class="field-label">
+            <span>Motivation level</span>
+          </div>
+          <div class="seg-group">
+            <div>
+              <input type="radio" name="motivation" id="m-low"    value="Low"    class="seg-option">
+              <label for="m-low"    class="seg-label"><span class="seg-emoji">😔</span>Low</label>
+            </div>
+            <div>
+              <input type="radio" name="motivation" id="m-med"    value="Medium" class="seg-option" checked>
+              <label for="m-med"    class="seg-label"><span class="seg-emoji">😊</span>Medium</label>
+            </div>
+            <div>
+              <input type="radio" name="motivation" id="m-high"   value="High"   class="seg-option">
+              <label for="m-high"   class="seg-label"><span class="seg-emoji">🔥</span>High</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-bar" id="err-bar"></div>
+
+        <!-- Button -->
+        <button class="predict-btn" id="predict-btn" onclick="predict()">
+          <span class="btn-icon">⚡</span>
+          <span id="btn-label">Predict performance</span>
+          <div class="spinner" id="spinner"></div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Right: Result Card -->
+    <div class="card">
+
+      <!-- Placeholder -->
+      <div class="result-placeholder" id="placeholder">
+        <div class="placeholder-icon">📊</div>
+        <div class="placeholder-title">Your prediction will appear here</div>
+        <div class="placeholder-sub">Fill in your details and click Predict to see your results.</div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-panel" id="result-panel">
+
+        <!-- Score hero -->
+        <div class="score-hero">
+          <div class="score-left">
+            <div class="score-label-sm">Predicted exam score</div>
+            <div class="score-number" id="r-score">—<span>/100</span></div>
+            <div class="score-subtext">Expected grade: <strong id="r-grade-text">—</strong></div>
+          </div>
+          <div class="grade-circle" id="r-grade-circle">—</div>
+        </div>
+
+        <!-- Metrics strip -->
+        <div class="metrics-strip">
+          <div class="metric-item">
+            <div class="metric-item-label">Confidence</div>
+            <div class="metric-item-val" id="r-conf">—</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">Percentile</div>
+            <div class="metric-item-val" id="r-pct">—</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-item-label">Risk</div>
+            <div class="metric-item-val" id="r-risk">—</div>
+          </div>
+        </div>
+
+        <!-- Score bar -->
+        <div class="score-bar-wrap">
+          <div class="score-bar-label">
+            <span>Score out of 100</span>
+            <span id="r-bar-label">0</span>
+          </div>
+          <div class="score-bar-track">
+            <div class="score-bar-fill" id="r-bar"></div>
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="recs-section">
+          <div class="recs-heading">Recommendations</div>
+          <div id="r-recs"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <strong>Academic Performance Prediction System</strong> &nbsp;·&nbsp;
+  Random Forest Regressor &nbsp;·&nbsp; MCA Final Project &nbsp;·&nbsp;
+  Powered by sklearn
+</footer>
+
+</div><!-- .page -->
+
+<script>
+// ─── Slider sync ──────────────────────────────────
+function syncSlider(id, val, unit) {
+  const el = document.getElementById('v-' + id);
+  const num = parseFloat(val);
+  el.textContent = Number.isInteger(num) ? num + unit : num + unit;
+  updateSliderFill(id);
+}
+
+function updateSliderFill(id) {
+  const input = document.getElementById('r-' + id);
+  if (!input) return;
+  const pct = ((input.value - input.min) / (input.max - input.min)) * 100;
+  input.style.background =
+    `linear-gradient(90deg, #4f46e5 ${pct}%, #ededf2 ${pct}%)`;
+}
+
+// Init fills
+['hours','att','sleep','prev','act'].forEach(updateSliderFill);
+
+// ─── Emoji / icons for rec types ─────────────────
+const REC_ICON = { positive: '✅', warning: '⚠️', neutral: 'ℹ️' };
+const RISK_COLOR = { Low: '#16a34a', Moderate: '#b45309', High: '#dc2626' };
+
+// ─── Main predict function ────────────────────────
+async function predict() {
+  const btn     = document.getElementById('predict-btn');
+  const label   = document.getElementById('btn-label');
+  const spinner = document.getElementById('spinner');
+  const errBar  = document.getElementById('err-bar');
+
+  const payload = {
+    hours_studied:    parseFloat(document.getElementById('r-hours').value),
+    attendance:       parseFloat(document.getElementById('r-att').value),
+    sleep_hours:      parseFloat(document.getElementById('r-sleep').value),
+    previous_scores:  parseFloat(document.getElementById('r-prev').value),
+    physical_activity:parseFloat(document.getElementById('r-act').value),
+    motivation_level: document.querySelector('input[name="motivation"]:checked').value
+  };
+
+  // Loading state
+  btn.disabled     = true;
+  label.textContent = 'Predicting…';
+  spinner.style.display = 'block';
+  errBar.style.display  = 'none';
+
+  try {
+    const response = await fetch('/api/predict', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error || `Server error ${response.status}`);
+}
+
+try {
+    const response = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || `Server error ${response.status}`);
+    }
+
+    const data = await response.json();
+    renderResult(data);
+
+} catch (e) {
+    errBar.textContent = '❌ ' + e.message;
+    errBar.style.display = 'block';
+}
+
+  } catch (e) {
+    errBar.textContent = '❌  ' + e.message;
+    errBar.style.display = 'block';
+  }
+
+  btn.disabled      = false;
+  label.textContent = 'Predict again';
+  spinner.style.display = 'none';
+}
+
+// ─── Render result ────────────────────────────────
+function renderResult(data) {
+  const score = data.predicted_score || data.score || 0;
+  const grade = data.grade;
+
+  // Show panel, hide placeholder
+  document.getElementById('placeholder').style.display   = 'none';
+  document.getElementById('result-panel').classList.add('visible');
+
+  // Score number
+  document.getElementById('r-score').innerHTML =
+    score.toFixed(1) + '<span>/100</span>';
+
+  // Grade circle
+  const circle = document.getElementById('r-grade-circle');
+  circle.textContent  = grade;
+  circle.className    = 'grade-circle grade-' + grade;
+
+  // Grade text
+  const gradeWords = {
+    'A+': 'Outstanding', 'A': 'Excellent', 'B': 'Good',
+    'C': 'Average', 'D': 'Below average', 'F': 'Needs improvement'
+  };
+  document.getElementById('r-grade-text').textContent =
+    grade + ' — ' + (gradeWords[grade] || grade);
+
+  // Metrics
+  document.getElementById('r-conf').textContent = data.confidence;
+  document.getElementById('r-pct').textContent  = data.percentile;
+
+  const riskEl = document.getElementById('r-risk');
+ riskEl.textContent  = data.risk;
+riskEl.style.color  = RISK_COLOR[data.risk] || '#0f0f0f';
+
+  // Score bar
+  document.getElementById('r-bar-label').textContent = score.toFixed(1);
+  setTimeout(() => {
+    document.getElementById('r-bar').style.width = score + '%';
+  }, 50);
+
+  // Recommendations
+  const recsEl = document.getElementById('r-recs');
+  recsEl.innerHTML = '';
+  (data.recommendations || []).forEach(rec => {
+    const cls = 'rec-' + (rec.type || 'neutral');
+    recsEl.innerHTML += `
+      <div class="rec-item ${cls}">
+        <div class="rec-icon">${REC_ICON[rec.type] || 'ℹ️'}</div>
+        <div class="rec-text">${rec.text}</div>
+      </div>`;
+  });
+}
+</script>
+</body>
+</html>
